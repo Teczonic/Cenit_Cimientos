@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ui.api_client import ApiError, CenitClient  # noqa: E402
 from ui.views import (  # noqa: E402
-    analytics, cockpit, eisenhower, equipo, importar, kanban, kpis, mi_dia, okrs,
+    analytics, cockpit, eisenhower, equipo, http_errors, importar, kanban, kpis, mi_dia, okrs,
     riesgos, sprints,
 )
 
@@ -83,6 +83,7 @@ def app():
         "Analizar": [
             st.Page(kpis.render, title="KPIs", icon="📈", url_path="kpis"),
             st.Page(analytics.render, title="Analytics", icon="📊", url_path="analytics"),
+            st.Page(http_errors.render, title="Errores HTTP", icon="🔎", url_path="errores-http"),
             st.Page(equipo.render, title="Equipo", icon="👥", url_path="equipo"),
         ],
         "Datos": [

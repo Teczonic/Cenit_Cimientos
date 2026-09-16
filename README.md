@@ -99,6 +99,22 @@ Guía paso a paso en [DEPLOY.md](DEPLOY.md). Resumen:
   (pulso, riesgos, bloqueos/zombis, vencimientos, recomendaciones por reglas), visible
   en el Cockpit; los admins pueden regenerarlo a demanda. Con `CRON_SECRET` definido,
   `/api/reports/weekly/run` exige el header del cron o JWT de admin.
+- **Errores HTTP** — buscador local basado en el glosario incluido: reconoce códigos
+  dentro de logs o descripciones, explica la familia y muestra una respuesta de ejemplo.
+  Si Ollama está activo, profundiza el diagnóstico con uno de los modelos instalados.
+
+## Diagnóstico HTTP con Ollama
+
+El buscador funciona sin IA. Para activar el análisis profundo en desarrollo local:
+
+```bash
+ollama serve
+ollama pull llama3.1
+```
+
+La UI consulta `http://localhost:11434` por defecto. Puedes cambiar el servidor y el
+modelo preferido con `OLLAMA_BASE_URL` y `OLLAMA_MODEL`. Al ejecutar Cenit con Docker
+Desktop, el valor predeterminado del compose es `http://host.docker.internal:11434`.
 
 ## Motor de flujo
 
