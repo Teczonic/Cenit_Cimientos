@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status Coding</title>
+<style>
+  :root {
+    --fondo: #f6f7f9;
+    --panel: #ffffff;
+    --borde: #d9dde3;
+    --texto: #1d2127;
+    --tenue: #5d6773;
+    --acento: #1f6feb;
+    --acento-texto: #ffffff;
+    --ok: #1a7f46;
+    --aviso: #b3701a;
+    --error: #c0362c;
+    --codigo-fondo: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #15181d;
+      --panel: #1d2127;
+      --borde: #323841;
+      --texto: #e7eaee;
+      --tenue: #9aa4b1;
+      --acento: #4c8dff;
+      --acento-texto: #0d1117;
+      --ok: #4cc38a;
+      --aviso: #e0a758;
+      --error: #f08b82;
+      --codigo-fondo: #12151a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--fondo);
+    color: var(--texto);
+    font: 15px/1.55 system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .subtitulo { color: var(--tenue); margin: 0 0 20px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea {
+    width: 100%;
+    min-height: 190px;
+    padding: 12px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--codigo-fondo);
+    color: var(--texto);
+    font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    resize: vertical;
+  }
+  textarea:focus-visible, button:focus-visible, select:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
+  .acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  button {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--borde);
+    background: var(--panel);
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.primario { background: var(--acento); border-color: var(--acento); color: var(--acento-texto); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  select {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--borde);
+    background: var(--panel);
+    color: var(--texto);
+    font-size: 13px;
+  }
+  .pista { color: var(--tenue); font-size: 13px; margin-left: auto; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--tenue);
+    border: 1px solid var(--borde); border-radius: 999px; padding: 4px 12px;
+  }
+  .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--tenue); }
+  .punto.si { background: var(--ok); }
+  .punto.no { background: var(--error); }
+  .ejemplos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .ejemplos button { font-weight: 400; font-size: 13px; padding: 5px 12px; }
+  .tarjeta { border: 1px solid var(--borde); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+  .tarjeta h3 { margin: 0 0 2px; font-size: 16px; }
+  .tarjeta .meta { color: var(--tenue); font-size: 13px; margin-bottom: 10px; }
+  .tarjeta dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+  .tarjeta dt { font-weight: 600; color: var(--tenue); }
+  .tarjeta dd { margin: 0; }
+  .borde-cliente { border-left: 4px solid var(--aviso); }
+  .borde-servidor { border-left: 4px solid var(--error); }
+  .borde-ok { border-left: 4px solid var(--ok); }
+  .borde-red { border-left: 4px solid var(--acento); }
+  ol.plan { margin: 0; padding-left: 20px; }
+  ol.plan li { margin-bottom: 6px; }
+  .resumen { font-weight: 600; margin: 0 0 12px; }
+  .vacio { color: var(--tenue); }
+  .mensaje-error { color: var(--error); font-weight: 600; }
+  pre.ia {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background: var(--codigo-fondo);
+    border-radius: 8px;
+    padding: 14px;
+    margin: 0;
+    font: 13px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  .oculto { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Status Coding</h1>
+  <p class="subtitulo">
+    Pega la respuesta del servidor y descubre qué tipo de error de endpoint es.
+    El análisis del glosario es local e instantáneo; el botón de Ollama pide una
+    explicación más profunda al modelo que corre en este equipo.
+  </p>
+
+  <div class="panel">
+    <label for="entrada">Respuesta del servidor</label>
+    <textarea id="entrada" spellcheck="false"
+      placeholder="Pega aquí la respuesta completa, el cuerpo del error o la traza del cliente.&#10;&#10;HTTP/1.1 502 Bad Gateway&#10;Content-Type: application/json&#10;&#10;{&quot;error&quot;: &quot;upstream no responde&quot;}"></textarea>
+
+    <div class="acciones">
+      <button id="btn-analizar" class="primario" type="button">Analizar</button>
+      <button id="btn-ollama" type="button">Profundizar con Ollama</button>
+      <select id="modelo" aria-label="Modelo de Ollama"></select>
+      <span class="pista">Ctrl + Enter analiza</span>
+    </div>
+
+    <div class="ejemplos" id="ejemplos"></div>
+  </div>
+
+  <div class="panel">
+    <span class="chip"><span class="punto" id="punto-estado"></span><span id="texto-estado">Comprobando Ollama…</span></span>
+  </div>
+
+  <section class="panel oculto" id="panel-local" aria-live="polite">
+    <p class="resumen" id="resumen"></p>
+    <div id="detalle"></div>
+    <h2 style="font-size:15px; margin:18px 0 8px;">Plan de acción</h2>
+    <ol class="plan" id="plan"></ol>
+  </section>
+
+  <section class="panel oculto" id="panel-ia" aria-live="polite">
+    <h2 style="font-size:15px; margin:0 0 4px;">Análisis profundo con Ollama</h2>
+    <p class="subtitulo" id="ia-meta" style="margin-bottom:12px;"></p>
+    <pre class="ia" id="ia-texto"></pre>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const entrada = $("entrada");
+  const btnAnalizar = $("btn-analizar");
+  const btnOllama = $("btn-ollama");
+  const selectModelo = $("modelo");
+  const panelLocal = $("panel-local");
+  const panelIA = $("panel-ia");
+
+  const EJEMPLOS = [
+    ["502 del gateway", "HTTP/1.1 502 Bad Gateway\nContent-Type: text/html\n\n<html><body>upstream connect error</body></html>"],
+    ["Validación 422", "HTTP/1.1 422 Unprocessable Entity\nContent-Type: application/json\n\n{\"error\": {\"campo\": \"email\", \"detalle\": \"formato inválido\"}}"],
+    ["Certificado TLS", "requests.exceptions.SSLError: HTTPSConnectionPool(host='api.local', port=443): Max retries exceeded (CERTIFICATE_VERIFY_FAILED)"],
+    ["CORS en el front", "Access to fetch at 'https://api.local/tareas' from origin 'http://localhost:3000' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present."],
+    ["Conexión rechazada", "requests.exceptions.ConnectionError: [Errno 111] Connection refused a localhost:8000"]
+  ];
+
+  function crear(etiqueta, texto, clase) {
+    const nodo = document.createElement(etiqueta);
+    if (texto !== undefined && texto !== null) nodo.textContent = texto;
+    if (clase) nodo.className = clase;
+    return nodo;
+  }
+
+  function filaDefinicion(dl, termino, descripcion) {
+    dl.appendChild(crear("dt", termino));
+    dl.appendChild(crear("dd", descripcion));
+  }
+
+  function claseFamilia(codigo) {
+    if (codigo.codigo >= 500) return "tarjeta borde-servidor";
+    if (codigo.codigo >= 400) return "tarjeta borde-cliente";
+    return "tarjeta borde-ok";
+  }
+
+  function tarjetaCodigo(codigo) {
+    const tarjeta = crear("div", null, claseFamilia(codigo));
+    tarjeta.appendChild(crear("h3", `${codigo.codigo} ${codigo.nombre}`));
+    tarjeta.appendChild(crear("p", `${codigo.familia} · glosario p. ${codigo.pagina}`, "meta"));
+    const dl = crear("dl");
+    filaDefinicion(dl, "Qué significa", codigo.significa);
+    filaDefinicion(dl, "Uso en APIs", codigo.uso);
+    filaDefinicion(dl, "Cuándo usarlo", codigo.cuando);
+    filaDefinicion(dl, "Qué hacer", codigo.accion);
+    tarjeta.appendChild(dl);
+    return tarjeta;
+  }
+
+  function tarjetaFallo(fallo) {
+    const tarjeta = crear("div", null, "tarjeta borde-red");
+    tarjeta.appendChild(crear("h3", fallo.nombre));
+    const estado = fallo.hay_respuesta_http ? "responde con estado HTTP" : "sin respuesta HTTP";
+    tarjeta.appendChild(crear("p", `${fallo.capa} · ${estado}`, "meta"));
+    const dl = crear("dl");
+    filaDefinicion(dl, "Síntoma", fallo.sintoma);
+    filaDefinicion(dl, "Causa habitual", fallo.causa);
+    filaDefinicion(dl, "Cómo distinguirlo", fallo.distincion);
+    tarjeta.appendChild(dl);
+
+    const lista = crear("ul");
+    lista.style.margin = "10px 0 0";
+    lista.style.paddingLeft = "20px";
+    fallo.comprobaciones.forEach((c) => lista.appendChild(crear("li", c)));
+    tarjeta.appendChild(lista);
+    return tarjeta;
+  }
+
+  function pintarDiagnostico(datos) {
+    $("resumen").textContent = datos.resumen;
+    const detalle = $("detalle");
+    detalle.replaceChildren();
+
+    datos.codigos.forEach((c) => detalle.appendChild(tarjetaCodigo(c)));
+    datos.fallos.forEach((f) => detalle.appendChild(tarjetaFallo(f)));
+
+    if (datos.fuera_del_glosario.length) {
+      const nota = crear("p", `Códigos fuera del glosario del proyecto: ${datos.fuera_del_glosario.join(", ")}.`, "vacio");
+      detalle.appendChild(nota);
+    }
+    if (datos.vacio) {
+      detalle.appendChild(crear("p", "El texto no coincide con ningún código del glosario ni con un fallo conocido. Los pasos de abajo sirven para acotar el problema.", "vacio"));
+    }
+
+    const plan = $("plan");
+    plan.replaceChildren();
+    datos.plan.forEach((paso) => plan.appendChild(crear("li", paso)));
+    panelLocal.classList.remove("oculto");
+  }
+
+  function mostrarErrorLocal(mensaje) {
+    $("resumen").textContent = "";
+    const detalle = $("detalle");
+    detalle.replaceChildren(crear("p", mensaje, "mensaje-error"));
+    $("plan").replaceChildren();
+    panelLocal.classList.remove("oculto");
+  }
+
+  async function pedir(ruta, cuerpo) {
+    const respuesta = await fetch(ruta, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo)
+    });
+    const datos = await respuesta.json().catch(() => ({ error: "Respuesta ilegible del servidor local." }));
+    if (!respuesta.ok) throw new Error(datos.error || `Error ${respuesta.status}`);
+    return datos;
+  }
+
+  async function analizar() {
+    const texto = entrada.value.trim();
+    if (!texto) {
+      mostrarErrorLocal("Pega primero la respuesta del servidor.");
+      return null;
+    }
+    btnAnalizar.disabled = true;
+    try {
+      const datos = await pedir("/api/diagnostico", { texto });
+      pintarDiagnostico(datos);
+      return datos;
+    } catch (error) {
+      mostrarErrorLocal(`No se pudo analizar: ${error.message}`);
+      return null;
+    } finally {
+      btnAnalizar.disabled = false;
+    }
+  }
+
+  async function profundizar() {
+    const texto = entrada.value.trim();
+    if (!texto) {
+      mostrarErrorLocal("Pega primero la respuesta del servidor.");
+      return;
+    }
+    await analizar();
+
+    panelIA.classList.remove("oculto");
+    $("ia-meta").textContent = "Consultando al modelo local. La primera respuesta tarda porque el modelo debe cargarse.";
+    $("ia-texto").textContent = "…";
+    btnOllama.disabled = true;
+
+    const inicio = Date.now();
+    try {
+      const datos = await pedir("/api/profundizar", { texto, modelo: selectModelo.value });
+      const segundos = Math.round((Date.now() - inicio) / 1000);
+      $("ia-meta").textContent = `Modelo ${datos.modelo} · ${segundos} s`;
+      $("ia-texto").textContent = datos.respuesta;
+    } catch (error) {
+      $("ia-meta").textContent = "";
+      const aviso = crear("span", error.message, "mensaje-error");
+      $("ia-texto").replaceChildren(aviso);
+    } finally {
+      btnOllama.disabled = false;
+    }
+  }
+
+  function pintarEstado(estado) {
+    const punto = $("punto-estado");
+    const texto = $("texto-estado");
+    selectModelo.replaceChildren();
+
+    if (estado.ollama) {
+      punto.className = "punto si";
+      texto.textContent = `Ollama disponible · ${estado.codigos} códigos del glosario cargados`;
+      estado.modelos.forEach((modelo) => {
+        const opcion = crear("option", modelo);
+        opcion.value = modelo;
+        if (modelo === estado.modelo_sugerido) opcion.selected = true;
+        selectModelo.appendChild(opcion);
+      });
+      btnOllama.disabled = false;
+    } else {
+      punto.className = "punto no";
+      texto.textContent = estado.detalle || "Ollama no está disponible.";
+      selectModelo.appendChild(crear("option", "sin modelos"));
+      selectModelo.disabled = true;
+      btnOllama.disabled = true;
+      btnOllama.title = "El análisis del glosario sigue funcionando sin Ollama.";
+    }
+  }
+
+  async function cargarEstado() {
+    try {
+      const respuesta = await fetch("/api/estado");
+      pintarEstado(await respuesta.json());
+    } catch {
+      $("punto-estado").className = "punto no";
+      $("texto-estado").textContent =
+        "Abre esta página desde el servidor local: python -m errores_endpoint web";
+      btnOllama.disabled = true;
+      btnAnalizar.disabled = true;
+    }
+  }
+
+  EJEMPLOS.forEach(([titulo, contenido]) => {
+    const boton = crear("button", titulo);
+    boton.type = "button";
+    boton.addEventListener("click", () => {
+      entrada.value = contenido;
+      entrada.focus();
+      analizar();
+    });
+    $("ejemplos").appendChild(boton);
+  });
+
+  btnAnalizar.addEventListener("click", analizar);
+  btnOllama.addEventListener("click", profundizar);
+  entrada.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter" && (evento.ctrlKey || evento.metaKey)) {
+      evento.preventDefault();
+      analizar();
+    }
+  });
+
+  cargarEstado();
+})();
+</script>
+</body>
+</html>
