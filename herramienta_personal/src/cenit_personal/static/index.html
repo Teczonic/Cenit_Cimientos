@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CENIT</title>
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/modulos.css">
+<script type="module" src="/static/js/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><div class="sol"></div><div>CENIT<small>segundo cerebro de Moshe</small></div></div>
+  <div class="motor" title="Cerebro conectado"><i class="dot" id="dot"></i><span id="motor">conectando…</span></div>
+  <div class="sp"></div>
+  <div class="seg" id="energia" title="Energía de ahora (§8.1)">
+    <button data-e="alta">Alta</button><button data-e="media">Media</button><button data-e="baja">Baja</button>
+  </div>
+  <button class="btn" id="nuevo">＋ Nuevo chat</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-p="izq">Pilares</button><button data-p="centro" class="on">Chat</button><button data-p="der">Tablero</button>
+</nav>
+<div id="sync" class="sync-aviso" hidden></div>
+<main>
+  <section class="panel" id="izq">
+    <div class="ph">Pilares <small>opciones, no obligaciones</small></div>
+    <div class="scroll" id="pilares"></div>
+  </section>
+
+  <section class="panel chat vis" id="centro">
+    <div class="modos" id="modos">
+      <button data-v="vCenit" class="on">◎ CENIT <small>chat</small></button>
+      <button data-v="vConsole">&gt;_ Console <small>Antigravity</small></button>
+      <button data-v="vEstudio">⏱ Estudio <small>foco</small></button>
+      <button data-v="vAgenda">🗓 Agenda <small>día</small></button>
+      <button data-v="vHistorial">🕘 Historial <small>chats</small></button>
+      <button data-v="vNotebook">✦ Notebook <small>puente</small></button>
+    </div>
+
+    <div class="vista" id="vEstudio">
+      <div class="est">
+        <section class="card reloj">
+          <div class="presets" id="presets">
+            <button data-m="25">25 min</button><button data-m="50">50 min</button><button data-m="90">90 min</button><button data-m="0">Libre</button>
+          </div>
+          <div class="digitos" id="digitos">25:00</div>
+          <div class="barra"><i id="barra"></i></div>
+          <div class="controles">
+            <button class="btn grande" id="bIniciar">▶ Iniciar</button>
+            <button class="btn" id="bTerminar" title="Detiene y registra la sesión en el diario de hoy">■ Terminar y guardar</button>
+            <button class="btn" id="bReiniciar" title="Descarta la sesión actual">↺</button>
+          </div>
+          <div class="campos">
+            <label>Curso <select id="selCurso"></select></label>
+            <label>Tarea <select id="selTarea"></select></label>
+            <div class="seg" id="tipoSes" title="Regla del vault: distinguir consumir de avanzar">
+              <button data-t="avanzar">Avanzar · practicar</button><button data-t="consumir">Consumir · video o lectura</button>
+            </div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="chkAlarma"> Alarma con sonido y notificación al terminar</label>
+          <label class="toggle">Recordatorio diario a las <input type="time" id="horaRec"> <small>(con CENIT abierto)</small></label>
+          <div class="hoyest" id="hoyEst"></div>
+          <div class="sub" id="estAviso"></div>
+        </section>
+        <section class="card">
+          <h4>Tareas de estudio</h4>
+          <ul class="checks" id="lTareas"></ul>
+          <div class="fila"><input id="nTarea" placeholder="Nueva tarea…" maxlength="200"><button class="btn" id="aTarea">Agregar</button></div>
+        </section>
+        <section class="card">
+          <h4>Cursos <small>orden de [decision_formacion 2026-10-29]</small></h4>
+          <ul class="checks" id="lCursos"></ul>
+          <div class="fila"><input id="nCurso" placeholder="Nuevo curso…" maxlength="200"><button class="btn" id="aCurso">Agregar</button></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="vista on" id="vCenit">
+      <div id="mensajes"></div>
+      <div id="lupa" aria-live="polite">
+        <div class="lhead">
+          <strong>📊 Análisis del prompt</strong>
+          <span class="lq" id="lq"></span>
+          <div class="sp"></div>
+          <select id="lmotorSel" class="lchip" title="Motor que pesa los fragmentos. Laya arranca al primer análisis (~22 s, ~1,6 GB de RAM) y se apaga solo tras 2 min sin uso."><option value="auto">Motor: auto (Reglas)</option><option value="reglas">Motor: Reglas</option><option value="laya">Motor: Laya</option></select>
+          <span class="lchip" id="lmotor">—</span>
+          <span class="lchip" id="ltok">—</span>
+        </div>
+        <div class="lescala" id="lescala" title="10 grupos: G1 = 0–10 % … G10 = 90–100 %. Los grupos 1–3 (<30 %) llevan ✕ para quitarlos."></div>
+        <div class="lnota">Clic en un párrafo → sus líneas · clic en una línea → sus palabras · <b>clic derecho</b> → corrige el peso (así se calibra) · ✕ quita el fragmento del prompt</div>
+        <div id="lcalidad" title="Los 4 criterios de spec-prompt. Es una heurística de palabras: un recordatorio, no un juez."></div>
+        <div id="lcuerpo"></div>
+        <div class="lpie">
+          <span class="lchip" id="lcal"></span>
+          <div class="sp"></div>
+          <button class="btn" id="lcancel">Cancelar</button>
+          <button class="btn" id="lrecalc">↻ Recalcular</button>
+          <button class="btn lok" id="lacept">✓ Aceptar prompt</button>
+        </div>
+      </div>
+      <div class="entrada">
+        <div class="caja">
+          <textarea id="texto" rows="1" placeholder="Escríbele a CENIT… (prueba: hoy)"></textarea>
+          <button class="enviar" id="enviar" title="Enviar (Enter)">↑</button>
+        </div>
+        <div class="pista"><span>Enter envía · Shift+Enter nueva línea · <button class="btn mini" id="bAnalisis" title="Antes de enviar, muestra cuánto pesa cada parte del prompt para tu pregunta">📊 Modo análisis: apagado</button></span><span id="fuentesN"></span></div>
+      </div>
+    </div>
+
+    <div class="vista" id="vConsole">
+      <div class="cbar">
+        <div class="seg" id="cmodo" title="Qué puede hacer Antigravity en esta sesión">
+          <button data-m="plan">Solo leer</button><button data-m="accept-edits">Puede editar</button><button data-m="total">Autorización total</button>
+        </div>
+        <span class="csesion" id="csesion"></span>
+        <div class="sp"></div>
+        <button class="btn" id="cnueva">Nueva sesión</button>
+      </div>
+      <div id="cpermisos" title="Lo que no marques se revierte solo al terminar cada turno">
+        <label><input type="checkbox" data-p="editar"> Editar archivos</label>
+        <label><input type="checkbox" data-p="crear"> Crear archivos</label>
+        <label><input type="checkbox" data-p="borrar"> Borrar archivos</label>
+        <label><input type="checkbox" data-p="comandos"> Ejecutar comandos</label>
+        <label><input type="checkbox" data-p="xertify"> Notas de Xertify</label>
+        <label title="Fuera del vault: sin punto de restauración. Para listarla, marca también Ejecutar comandos."><input type="checkbox" data-p="descargas"> Carpeta Descargas</label>
+        <span class="aviso">Sin preguntar en cada paso. Antes de cada turno CENIT guarda un punto de restauración del vault: lo no marcado se revierte solo y al final eliges qué cambios conservar. Lo que haga un comando fuera del vault no se puede deshacer.</span>
+      </div>
+      <div id="clog"></div>
+      <div class="entrada">
+        <div class="caja">
+          <textarea id="ctexto" rows="1" placeholder="Pídele algo a Antigravity… (ej.: lee mi diario de hoy y resume)"></textarea>
+          <button class="enviar" id="cenviar" title="Enviar (Enter)">↑</button>
+        </div>
+        <div class="pista"><span><button class="btn mini" id="cAnalisis" title="Antes de enviar a Antigravity, muestra cuánto pesa cada parte del prompt y qué le falta a tu mensaje">📊 Modo análisis: apagado</button> <span id="cpista">Comandos de terminal: se niegan solos (modo seguro) · Editar archivos: solo con «Puede editar» o «Autorización total»</span></span><span id="ctok"></span></div>
+      </div>
+    </div>
+
+    <div class="vista" id="vAgenda">
+      <div class="agenda">
+        <section class="card">
+          <div class="fila ag-nav">
+            <button class="btn" id="agPrev" title="Día anterior">‹</button>
+            <input type="date" id="agFecha">
+            <button class="btn" id="agNext" title="Día siguiente">›</button>
+            <button class="btn" id="agHoy">Hoy</button>
+            <div class="sp"></div>
+            <span class="sub" id="agGoogle"></span>
+            <button class="btn" id="agConectar" hidden>Conectar Google</button>
+            <button class="btn" id="agTraer" hidden>↻ Traer de Google</button>
+          </div>
+          <h4>Ritmo del día <small>de AGENTS.md §5</small></h4>
+          <ul class="ag-bloques" id="agBloques"></ul>
+          <h4>Eventos y recordatorios</h4>
+          <ul class="ag-eventos" id="agEventos"></ul>
+        </section>
+        <section class="card">
+          <h4>Nuevo evento <small>se guarda en 00-Meta/agenda/AAAA-MM.md</small></h4>
+          <div class="ag-form">
+            <input id="agTitulo" placeholder="Título (ej.: Café en familia)" maxlength="200">
+            <div class="fila">
+              <label>Inicio <input type="time" id="agInicio"></label>
+              <label>Fin <input type="time" id="agFin"></label>
+              <label>Recordar <select id="agRecordar"><option value="">no</option><option value="5">5 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 h antes</option></select></label>
+            </div>
+            <div class="fila">
+              <label>Pilar <select id="agPilar"><option value="">—</option><option value="creacion">Creación</option><option value="vitalidad">Vitalidad</option><option value="conexion">Conexión</option><option value="sabiduria">Sabiduría</option></select></label>
+              <label class="toggle"><input type="checkbox" id="agGoogleChk"> También en Google Calendar</label>
+              <div class="sp"></div>
+              <button class="btn ok" id="agCrear">Agregar</button>
+            </div>
+            <span class="sub" id="agAviso"></span>
+          </div>
+          <h4>Línea de tiempo <small>diario + sesiones + eventos</small></h4>
+          <div id="agLinea" class="ag-linea"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="vista" id="vHistorial">
+      <div class="historial">
+        <section class="card h-col">
+          <div class="fila">
+            <input id="hBuscar" type="search" placeholder="Buscar en títulos y mensajes…" maxlength="100">
+            <select id="hTipo"><option value="">Todo</option><option value="chat">◎ Chat</option><option value="consola">&gt;_ Console</option></select>
+          </div>
+          <span class="sub" id="hAviso"></span>
+          <ul id="hLista" class="h-lista"></ul>
+        </section>
+        <section class="card h-col" id="hDetalle"><p class="sub">Elige una conversación para revisarla, copiarla o continuarla.</p></section>
+      </div>
+    </div>
+
+    <div class="vista" id="vNotebook">
+      <div class="nb">
+        <h3>Puente con Gemini Notebook</h3>
+        <p class="sub">Notebook no tiene API para cuentas personales: ningún programa puede escribirle. CENIT prepara la pregunta, tú la pegas en el cuaderno y traes la respuesta, que llega al chat con sus botones.</p>
+        <label for="nbq">1 · Tu pregunta</label>
+        <textarea id="nbq" rows="3" placeholder="Ej.: ¿Qué patrones se repiten en mis diarios cuando no avanzo?"></textarea>
+        <div class="fila">
+          <input id="nburl" placeholder="URL de tu cuaderno (se guarda en este navegador)">
+          <button class="btn" id="nbcopiar">Copiar y abrir Notebook</button>
+        </div>
+        <span class="sub" id="nbaviso"></span>
+        <label for="nbr">2 · Pega aquí la respuesta de Notebook</label>
+        <textarea id="nbr" rows="8"></textarea>
+        <label for="nbtitulo">3 · Guárdala</label>
+        <div class="fila">
+          <input id="nbtitulo" placeholder="Título de la nota de estudio (ej.: Decoradores en Python)" maxlength="120">
+          <input id="nbcurso" placeholder="Curso (opcional)" maxlength="200" style="max-width:240px">
+        </div>
+        <div class="fila">
+          <button class="btn ok" id="nbguardar" title="Crea una nota nueva en 03-Recursos/aprendizaje/notas-estudio/">Guardar en el vault</button>
+          <button class="btn" id="nbtraer">Traer al chat de CENIT</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="der">
+    <div class="ph">Tablero <small id="gen"></small></div>
+    <div class="scroll">
+      <div class="sec">WIP personal</div>
+      <div class="wip" id="wip"></div>
+      <div id="wipTxt" style="font-size:13px;color:var(--sub)"></div>
+      <div class="sec">En espera (estado sano)</div>
+      <ul class="lista" id="espera"></ul>
+      <div class="sec">Herramientas del vault</div>
+      <div class="herr" id="herr"></div>
+      <div id="salida"></div>
+    </div>
+  </section>
+</main>
+<div id="lmenu" role="menu"></div>
+</body>
+</html>

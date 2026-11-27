@@ -1,0 +1,256 @@
+/* Interfaz sin dependencias. Todo dato ingresado se representa como texto. */
+"use strict";
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const STORAGE = "investigador-workspace-v1";
+const THEME_KEY = "investigador-theme-v1";
+const labels = { web: "Web", vault: "Vault", repo: "Repositorio" };
+const icons = { web: "globe", vault: "book", repo: "code" };
+const verdicts = {
+  pending: "Pendiente de revisión",
+  discard: "Descartar",
+  mixed: "Descartar cifra / conservar mecanismo",
+  correction: "Válido con corrección",
+  nuance: "Válido con matiz",
+  valid: "Válido · control aceptado",
+};
+const cases = [
+  { id: "A", title: "Dedo de 10–14 mm · “MIT Touch Lab”", failure: "Cita fantasma", expected: "Descartar la atribución. El plan propone contrastar con Parhi (2006) y Bi (2013).", query: "¿La cifra de 10–14 mm atribuida al MIT Touch Lab aparece realmente en la fuente original?" },
+  { id: "B", title: "65% alcanza cuota frente a 22%", failure: "Marketing sin metodología", expected: "Descartar la cifra. Revisar el sustituto propuesto: Rodriguez y Boyer (2020).", query: "¿Qué metodología respalda la afirmación de que el CRM móvil aumenta el cumplimiento de cuota del 22% al 65%?" },
+  { id: "C", title: "50–70% de implementaciones CRM fracasan", failure: "Definiciones incompatibles", expected: "Descartar el porcentaje agregado; revisar el mecanismo en Speier y Venkatesh (2002).", query: "¿Se puede verificar que entre el 50% y el 70% de los CRM fracasan usando una definición consistente de fracaso?" },
+  { id: "D", title: "Sesión móvil de aproximadamente 72 s", failure: "Atribución cruzada", expected: "Válido con corrección de fuente: Böhmer (2011), según el plan. No Oulasvirta (2005).", query: "¿La duración de sesión móvil de 72 segundos corresponde a Böhmer (2011) o a Oulasvirta (2005)?" },
+  { id: "E", title: "Leer en móvil es 2× más difícil", failure: "Fuente revisada por sus autores", expected: "Citar con matiz: consultar la actualización de NN/g de 2016 indicada en el plan.", query: "¿Sigue vigente la afirmación de NN/g de que leer contenido en móvil es dos veces más difícil?" },
+];
+
+function icon(name) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  element.classList.add("icon");
+  element.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  element.append(use);
+  return element;
+}
+
+function node(tag, className = "", text = "") {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function today() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+function newDossier(query = "") {
+  return { id: crypto.randomUUID(), query, date: today(), demo: false, sources: [], groups: null, elapsed: null, scopes: ["web", "vault", "repo"], review: { verdict: "pending", notes: "", replacement: "", savedAt: null } };
+}
+
+function demoDossier() {
+  const dossier = newDossier("¿Qué tamaño de objetivo táctil mejora la precisión en interfaces móviles?");
+  dossier.demo = true;
+  const original = "Texto de demostración: una guía de diseño recomienda estudiar el tamaño del objetivo táctil, la distancia entre controles y la postura de la mano. La precisión depende de la tarea y del contexto de uso. Conviene acudir al estudio original antes de adoptar una cifra universal.";
+  dossier.sources = [
+    { id: "C1", title: "Tamaño del objetivo y precisión táctil", scope: "web", url: "https://estudio.example.org/objetivos-tactiles", date: "2024-03-10", accessed: today(), text: original },
+    { id: "C2", title: "La misma recomendación en otra guía", scope: "web", url: "https://guia.example.net/precision-movil", date: "2025-02-17", accessed: today(), text: original },
+    { id: "C3", title: "Un resumen que cita la guía original", scope: "web", url: "https://resumen.example.com/diseno", date: "2025-06-01", accessed: today(), text: "Texto de demostración: este artículo remite a estudio.example.org para justificar su recomendación. La mención es una señal de dependencia que debe revisar una persona; por sí sola no demuestra que todo el documento sea una copia." },
+    { id: "C4", title: "Semillero móvil UX · notas de contraste", scope: "vault", url: "vault://03-Recursos/semillero-movil-ux.md", date: "", accessed: today(), text: "Texto de demostración inspirado en el caso A del plan: comprobar por separado el número, el autor y las condiciones del experimento. Registrar qué falta verificar y qué referencia podría sustituir una atribución incorrecta." },
+    { id: "C5", title: "Criterios de aceptación · controles móviles", scope: "repo", url: "repo://producto/docs/criterios-moviles.md", date: "", accessed: today(), text: "Texto de demostración: validar el formulario en pantallas pequeñas con controles separados y etiquetas visibles. El repositorio describe requisitos del producto; no constituye evidencia experimental sobre el tamaño del dedo humano." },
+    { id: "C6", title: "Accesibilidad y contexto de uso", scope: "web", url: "https://accesibilidad.example.edu/contexto", date: "2025-01-20", accessed: today(), text: "Texto de demostración: las necesidades de acceso varían según las capacidades motoras, el dispositivo y el entorno. Una recomendación debe especificar su población y permitir que cada persona complete la interacción sin depender exclusivamente de gestos precisos." },
+  ];
+  dossier.groups = [
+    { representative: "C1", duplicates: ["C2"], derivatives: ["C3"], reasons: ["Texto casi idéntico", "El resumen menciona el dominio de la guía"] },
+    ...["C4", "C5", "C6"].map(id => ({ representative: id, duplicates: [], derivatives: [], reasons: [] })),
+  ];
+  return dossier;
+}
+
+let storageAvailable = true;
+let dossiers;
+try {
+  const stored = JSON.parse(localStorage.getItem(STORAGE) || "null");
+  dossiers = Array.isArray(stored) && stored.length && stored.every(isDossier) ? stored : [demoDossier()];
+} catch {
+  dossiers = [demoDossier()];
+}
+let activeId = dossiers[0].id;
+try {
+  const selectedId = localStorage.getItem(`${STORAGE}-active`);
+  if (dossiers.some(item => item.id === selectedId)) activeId = selectedId;
+} catch { /* Se abre el primer expediente si el almacenamiento no responde. */ }
+let currentTab = "evidence";
+let filter = "all";
+let serviceState = null;
+let toastTimer;
+let busy = false;
+
+function isDossier(item) {
+  return item && typeof item.id === "string" && typeof item.query === "string" && Array.isArray(item.sources) && item.sources.every(source => source && typeof source.id === "string" && typeof source.title === "string" && typeof source.url === "string" && typeof source.text === "string" && source.scope in labels) && item.review && item.review.verdict in verdicts && typeof item.review.notes === "string" && typeof item.review.replacement === "string" && Array.isArray(item.scopes) && (item.groups === null || (Array.isArray(item.groups) && item.groups.every(group => typeof group.representative === "string" && Array.isArray(group.duplicates) && Array.isArray(group.derivatives) && Array.isArray(group.reasons))));
+}
+
+function active() { return dossiers.find(item => item.id === activeId); }
+
+function toast(message) {
+  clearTimeout(toastTimer);
+  $("#toast").textContent = message;
+  $("#toast").hidden = false;
+  toastTimer = setTimeout(() => { $("#toast").hidden = true; }, 4500);
+}
+
+function persist() {
+  try { localStorage.setItem(STORAGE, JSON.stringify(dossiers)); localStorage.setItem(`${STORAGE}-active`, activeId); }
+  catch { if (storageAvailable) toast("No se pudo guardar en el navegador. Exporta tu expediente para conservarlo."); storageAvailable = false; }
+  $(".side-bottom").lastChild.textContent = storageAvailable ? " GUARDADO EN ESTE NAVEGADOR" : " SIN GUARDADO · EXPORTA TU EXPEDIENTE";
+}
+
+function renderHistory() {
+  const container = $("#history-list");
+  container.replaceChildren();
+  $("#dossier-count").textContent = String(dossiers.length).padStart(2, "0");
+  for (const dossier of dossiers) {
+    const button = node("button", `history-item${dossier.id === activeId ? " on" : ""}`);
+    button.setAttribute("aria-pressed", String(dossier.id === activeId));
+    button.append(node("span", "history-tag", dossier.demo ? "EJEMPLO DE EXPEDIENTE" : dossier.review.savedAt ? "REVISIÓN GUARDADA" : "BORRADOR LOCAL"));
+    button.append(node("strong", "", dossier.query || "Nueva investigación"));
+    const meta = node("span", "history-meta");
+    meta.append(node("span", "", `${dossier.sources.length} documentos`), node("span", "", dossier.date.slice(5).split("-").reverse().join("/")));
+    button.append(meta);
+    button.addEventListener("click", () => { if (busy) return; syncQuery(); activeId = dossier.id; filter = "all"; $("#source-search").value = ""; persist(); showMain("workspace"); render(); });
+    container.append(button);
+  }
+}
+
+function currentSources() {
+  const dossier = active();
+  return dossier.sources.filter(source => dossier.scopes.includes(source.scope));
+}
+
+function renderMetrics() {
+  const dossier = active();
+  const sources = currentSources();
+  const groups = dossier.groups;
+  $("#metric-docs").textContent = String(sources.length).padStart(2, "0");
+  $("#metric-groups").textContent = groups ? String(groups.length).padStart(2, "0") : "—";
+  const included = groups ? groups.reduce((count, group) => count + 1 + group.duplicates.length + group.derivatives.length, 0) : 0;
+  $("#metric-echoes").textContent = groups ? String(included - groups.length).padStart(2, "0") : "—";
+  $("#metric-docs-foot").textContent = `${sources.filter(s => s.scope === "web").length} web · ${sources.filter(s => s.scope === "vault").length} vault · ${sources.filter(s => s.scope === "repo").length} repos`;
+  $("#metric-review").textContent = dossier.review.savedAt ? "Guardada" : "Pendiente";
+  $("#metric-review-foot").textContent = dossier.review.savedAt ? verdicts[dossier.review.verdict] : "Tu decisión cierra el expediente";
+  $("#evidence-count").textContent = sources.length;
+}
+
+function relationFor(id) {
+  for (const group of active().groups || []) {
+    if (group.duplicates.includes(id)) return { label: "Copia probable", color: "amber" };
+    if (group.derivatives.includes(id)) return { label: "Eco / cita detectada", color: "amber" };
+    if (group.representative === id) return { label: group.duplicates.length + group.derivatives.length ? "Origen del grupo" : "Sin relación detectada", color: "green" };
+  }
+  return { label: "Sin comparar", color: "violet" };
+}
+
+function sourceLocation(source) {
+  if (source.scope === "web") { try { return new URL(source.url).hostname; } catch { return source.url; } }
+  return source.url.split("
+").map(linea => linea.trim()).filter(Boolean);
+    const urls = [...new Set(entradas)];
+    if (!urls.length) { toast("Pega al menos una URL."); return; }
+    if (urls.length > 25) { toast("Son hasta 25 URLs por tanda."); return; }
+    const yaEstan = new Set(active().sources.map(fuente => fuente.url));
+    const pendientes = urls.filter(url => !yaEstan.has(url));
+    if (!pendientes.length) { toast("Todas esas referencias ya están en el expediente."); return; }
+
+    boton.disabled = true;
+    const etiqueta = boton.textContent;
+    boton.textContent = `Leyendo ${pendientes.length}…`;
+    try {
+      // Descargar es espera de red: el servidor las trae en paralelo.
+      const response = await fetch("/api/extraer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ urls: pendientes }),
+        signal: AbortSignal.timeout(120000),
+      });
+      const datos = await response.json();
+      if (!response.ok) throw new Error(datos.error || "No se pudo leer el lote.");
+
+      let secuencia = Math.max(0, ...active().sources.map(f => Number(f.id.slice(1)) || 0));
+      for (const fuente of datos.sources || []) {
+        active().sources.push({
+          id: `C${++secuencia}`,
+          title: fuente.title || fuente.url,
+          url: fuente.url,
+          text: fuente.text,
+          scope: "web",
+          date: fuente.date || "",
+          accessed: today(),
+        });
+      }
+      if (datos.sources?.length) {
+        active().groups = null; active().elapsed = null; invalidateReview();
+        if (!active().scopes.includes("web")) active().scopes.push("web");
+        persist(); render();
+      }
+      $("#urls-dialog").close();
+
+      // Los fallos se nombran, no se esconden: saber cual pagina no se pudo
+      // leer es parte de la trazabilidad del expediente.
+      const fallos = datos.failures || [];
+      if (!datos.sources?.length) {
+        toast(`Ninguna se pudo leer. ${fallos[0]?.reason || ""}`.trim());
+      } else if (fallos.length) {
+        toast(`${datos.sources.length} leídas, ${fallos.length} fallidas: ${fallos[0].reason}`);
+      } else {
+        toast(`${datos.sources.length} leídas en ${(datos.elapsedMs / 1000).toFixed(1)} s. Organízalas para comparar su independencia.`);
+      }
+    } catch (error) {
+      toast(error.name === "TimeoutError" ? "Las páginas tardaron demasiado." : error.message);
+    } finally {
+      boton.disabled = false;
+      boton.textContent = etiqueta;
+    }
+  });
+  $("#source-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const scope = fields.get("scope");
+    const title = String(fields.get("title")).trim();
+    const url = String(fields.get("url")).trim();
+    const text = String(fields.get("text")).trim();
+    if (!title || !url || !text) { toast("Completa título, referencia y fragmento."); return; }
+    if (scope === "web") { try { if (!["http:", "https:"].includes(new URL(url).protocol)) throw new Error(); } catch { toast("Para una fuente web, escribe una URL http o https válida."); return; } }
+    if (active().sources.some(source => source.url === url)) { toast("Esa referencia ya existe en el expediente."); return; }
+    if (active().sources.length >= 100) { toast("Este expediente admite hasta 100 fuentes."); return; }
+    if (active().demo) { toast("Crea una investigación nueva para añadir fuentes reales."); return; }
+    const sequence = Math.max(0, ...active().sources.map(source => Number(source.id.slice(1)) || 0)) + 1;
+    active().sources.push({ id: `C${sequence}`, title, url, text, scope, date: fields.get("date") || "", accessed: today() });
+    active().groups = null; active().elapsed = null; invalidateReview();
+    if (!active().scopes.includes(scope)) active().scopes.push(scope);
+    persist(); render(); $("#source-dialog").close(); toast("Fuente añadida. Organízala para comparar su independencia.");
+  });
+  $$(".scopes input").forEach(input => input.addEventListener("change", () => { active().scopes = $$(".scopes input:checked").map(checkbox => checkbox.value); active().groups = null; active().elapsed = null; invalidateReview(); persist(); render(); }));
+  $$("[data-filter]").forEach(button => button.addEventListener("click", () => { filter = button.dataset.filter; renderSources(); }));
+  $("#source-search").addEventListener("input", renderSources);
+  $$("[data-tab]").forEach(button => button.addEventListener("click", () => showTab(button.dataset.tab)));
+  $(".content-tabs").addEventListener("keydown", event => { if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return; const tabs = $$("[data-tab]"); const index = tabs.indexOf(document.activeElement); if (index < 0) return; event.preventDefault(); const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length; showTab(tabs[next].dataset.tab); tabs[next].focus(); });
+  $$("[data-main]").forEach(button => button.addEventListener("click", () => showMain(button.dataset.main)));
+  $$("[data-close]").forEach(button => button.addEventListener("click", () => $(`#${button.dataset.close}`).close()));
+  $$("dialog").forEach(dialog => dialog.addEventListener("click", event => { if (event.target !== dialog) return; const bounds = dialog.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close(); }));
+  ["#settings-open", "#connections-open"].forEach(selector => $(selector).addEventListener("click", () => { $("#settings-dialog").showModal(); if (!serviceState) checkServices(); }));
+  $("#refresh-services").addEventListener("click", checkServices);
+  $("#save-review").addEventListener("click", saveReview);
+  $("#export-top").addEventListener("click", () => exportData("json"));
+  $("#download-md").addEventListener("click", () => exportData("md"));
+  ["#verdict", "#review-notes", "#replacement"].forEach(selector => $(selector).addEventListener("input", () => { active().review.verdict = $("#verdict").value; active().review.notes = $("#review-notes").value; active().review.replacement = $("#replacement").value; active().review.savedAt = null; persist(); renderMetrics(); $("#trace-certainty").textContent = "Pendiente de revisión"; $("#review-feedback").textContent = "Cambios de revisión sin cerrar."; }));
+  for (const item of cases) {
+    const card = node("article", "panel case-card");
+    const content = node("div"); content.append(node("h3", "", item.title), node("p", "", `Modo de fallo: ${item.failure}`), node("small", "", `Resultado esperado según el plan: ${item.expected}`));
+    const start = node("button", "btn small", "Investigar caso"); start.append(icon("arrow")); start.addEventListener("click", () => createResearch(item.query));
+    card.append(node("span", "case-letter", item.id), content, start); $("#cases-list").append(card);
+  }
+  render();
+  checkServices();
+}
+
+init();

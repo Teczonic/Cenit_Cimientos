@@ -1,0 +1,47 @@
+/* modulos.css — estilos de lo nuevo de la versión 3: Agenda y aviso de conflictos de sincronización.
+   Los tokens de color (--panel, --line, --acc, --ok, --warn…) vienen de base.css. */
+
+/* Conflictos Obsidian ⇄ CENIT: visibles, nunca silenciosos */
+.sync-aviso{margin:8px 12px 0;padding:8px 12px;border:1px solid var(--warn);border-radius:12px;background:rgba(251,191,36,.08);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.sync-aviso[hidden]{display:none}
+.sync-fila{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+/* Agenda */
+.agenda{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start}
+.agenda h4{margin:12px 0 6px;font-size:13px}
+.agenda h4 small{color:var(--sub);font-weight:400}
+.ag-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ag-nav input[type=date]{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:4px 8px}
+.ag-bloques,.ag-eventos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ag-bloques li,.ag-eventos li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.ag-bloques li.ahora{border-color:var(--acc);background:rgba(124,156,255,.10)}
+.ag-eventos li.google{border-style:dashed}
+.ag-eventos li .mini{margin-left:auto}
+.ag-h{font:12px Consolas,monospace;color:var(--sub);min-width:92px}
+.ag-form{display:flex;flex-direction:column;gap:8px}
+.ag-form input,.ag-form select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px}
+.ag-form .fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ag-form label{display:flex;align-items:center;gap:6px;font-size:13px}
+.ag-linea{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.ag-linea h5{margin:8px 0 2px;font-size:11.5px;letter-spacing:.06em;color:var(--sub);text-transform:uppercase}
+.ag-item{display:flex;gap:8px}
+@media (max-width:1100px){.agenda{grid-template-columns:1fr}}
+
+/* Historial de conversaciones y botón copiar */
+.historial{flex:1;overflow:hidden;padding:16px;display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.6fr);gap:12px;min-height:0}
+.h-col{overflow:auto;min-height:0}
+.historial .fila{display:flex;gap:6px}
+.historial input[type=search],.historial select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px}
+.historial input[type=search]{flex:1}
+.h-lista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.h-lista li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13px}
+.h-lista li:hover{border-color:var(--acc)}
+.h-lista li.on{border-color:var(--acc);background:rgba(124,156,255,.10)}
+.h-cab{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.h-cab h4{margin:0;font-size:14px}
+.h-msg{margin-top:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
+.h-msg.u{background:var(--user)}
+.msg-acciones{display:flex;justify-content:flex-end;margin-top:4px}
+.btn.copiar{opacity:.75}
+.btn.copiar:hover{opacity:1}
+@media (max-width:1100px){.historial{grid-template-columns:1fr;overflow:auto}}

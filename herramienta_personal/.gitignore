@@ -1,0 +1,25 @@
+# --- Privacidad: este repositorio es de una organización (Teczonic). Aquí va SOLO código. ---
+# Copias de datos del vault hechas el 2026-11-26: nunca se versionan. Los datos se leen del vault
+# por CENIT_VAULT y la base vive en ~/.cenit/cenit.db.
+/memoria/
+/estado/
+/scripts/
+/changelog.md
+/vigilante-ultimo.md
+/como-usar.md
+# Copia del código antiguo (00-Meta/consola e indice), solo de referencia durante la migración.
+/consola/
+/indice/
+
+# Entorno y artefactos
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+*.db
+*.db-wal
+*.db-shm
+.env

@@ -1,5 +1,50 @@
 # Explicador de errores de endpoint
 
+## Frontend del investigador local
+
+En Windows puedes hacer doble clic en `coding_tool/iniciar_investigador.cmd`.
+El lanzador se ubica en la carpeta correcta, usa el entorno virtual si existe
+y abre el navegador.
+
+Desde la raíz de `Cenit_Cimientos`, en PowerShell:
+
+```powershell
+Set-Location "C:\Users\daiss\Documents\GitHub\Cenit_Cimientos"
+& ".\.venv\Scripts\python.exe" -m coding_tool.investigador.servidor_web --abrir
+```
+
+La interfaz queda en **http://127.0.0.1:8766/**. También puede iniciarse desde
+`coding_tool/` con `python -m investigador.servidor_web`. No requiere paquetes
+adicionales. `--puerto 8767` permite usar otro puerto si el predeterminado está ocupado.
+
+El frontend está en `investigador/web/`: HTML, `estilo_neon.css` y JavaScript.
+Conserva las tipografías Sora / DM Mono y los tokens `--x-*` oscuros y claros del
+checklist de regresión XertiFlow. Las fuentes tipográficas se descargan de Google
+Fonts; sin internet se usan las tipografías de sistema.
+
+Incluye expediente de demostración, nuevas investigaciones, fuentes web/vault/repos
+pegadas manualmente, filtros, agrupación real mediante `independencia.py`, revisión
+humana con razones y reemplazo, exportación JSON / Markdown e historial guardado
+en el navegador. El expediente de demostración contiene textos y URLs ilustrativos;
+crea una investigación nueva para trabajar con evidencia real. Los cambios en las
+fuentes invalidan la agrupación y la revisión previas.
+
+La pestaña Pipeline indica lo disponible y lo pendiente: **no ejecuta aún búsqueda
+automática, descarga de páginas ni BM25/embeddings/RRF**. El panel Conexiones comprueba
+Ollama (`OLLAMA_BASE_URL`, predeterminado `http://localhost:11434`) y SearXNG
+(`SEARXNG_BASE_URL`, predeterminado `http://localhost:8888`). La consulta de salud no
+equivale a integrar su búsqueda o generación. El servidor solo escucha en localhost
+y no descarga ni abre las URLs pegadas. La agrupación es una señal heurística,
+no una aprobación automática de independencia.
+
+Validación del frontend: 10 pruebas del puente web aprobadas, además del flujo
+manual en navegador (alta de fuente, agrupación, revisión y exportación). El
+módulo preexistente `independencia.py` conserva tres pruebas fallidas de su suite
+actual relativas a variaciones pequeñas de texto; el frontend no modifica ese
+algoritmo y presenta sus agrupaciones como señales que requieren revisión.
+
+---
+
 Programa local de terminal que explica por qué falla la llamada a un endpoint.
 Cubre dos capas que en la práctica se confunden:
 
@@ -73,7 +118,11 @@ datos, y la instrucción de sistema prohíbe obedecer órdenes escritas dentro d
 
 ## Página local: Status_Coding.html
 
-Para pegar la respuesta del servidor y leerla en el navegador:
+Para pegar la respuesta del servidor y leerla en el navegador, en Windows basta
+con hacer doble clic en `coding_tool/iniciar_status_coding.cmd`: usa el entorno
+virtual si existe, levanta el servidor y abre el navegador.
+
+Desde `coding_tool/`, a mano:
 
 ```bash
 python -m errores_endpoint web
@@ -109,3 +158,4 @@ escucha solo en `127.0.0.1`. Opciones: `--puerto`, `--sin-abrir`.
 | `cli.py` | Subcomandos y modo interactivo. |
 | `servidor.py` | Servidor local que sirve la página y hace de puente con Ollama. |
 | `../Status_Coding.html` | Página para pegar la respuesta del servidor y analizarla. |
+| `../iniciar_status_coding.cmd` | Lanzador de doble clic para Windows. |

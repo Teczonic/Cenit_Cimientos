@@ -295,6 +295,13 @@ class TestServidorWeb:
         assert datos["codigos"] == 22
         assert "No fue posible conectar" in datos["detalle"]
 
+    def test_el_favicon_responde_204_para_no_ensuciar_el_log(self, servidor):
+        conexion = self._cliente(servidor)
+        conexion.request("GET", "/favicon.ico")
+        respuesta = conexion.getresponse()
+        assert respuesta.status == 204
+        assert respuesta.read() == b""
+
     def test_ruta_desconocida_responde_404(self, servidor):
         conexion = self._cliente(servidor)
         conexion.request("GET", "/no-existe")

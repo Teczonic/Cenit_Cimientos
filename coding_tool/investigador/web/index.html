@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Investigador · Expedientes de evidencia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/estilo_neon.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 1 2 3 3 0 0 1 1-2h7v15h-7a3 3 0 0 0-1 2 3 3 0 0 0-1-2H4zM12 6v15"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zm0 0v6h5M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4M9 16l-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 8a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2" transform="translate(1 0) scale(.9)"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 4v6c0 5-8 10-8 10S4 17 4 12V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M6 8v8m0-3h6a6 6 0 0 0 6-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Investigador, inicio"><span class="brand-mark"><svg class="icon"><use href="#i-search"/></svg></span><b>investigador<span class="brand-dot">.</span></b><span class="version mono">LOCAL / V1</span></a>
+      <nav class="topnav" aria-label="Navegación principal"><button class="on" data-main="workspace"><svg class="icon"><use href="#i-grid"/></svg>Espacio de trabajo</button><button data-main="cases"><svg class="icon"><use href="#i-shield"/></svg>Casos de prueba <span class="count">5</span></button></nav>
+      <div class="top-actions"><span class="local-status"><i class="dot green"></i> En tu equipo</span><button class="icon-btn" id="theme-toggle" aria-label="Cambiar a tema claro" title="Cambiar tema"><svg class="icon"><use href="#i-sun"/></svg></button><button class="icon-btn" id="settings-open" aria-label="Ver conexiones y configuración" title="Conexiones"><svg class="icon"><use href="#i-settings"/></svg></button></div>
+    </div>
+  </header>
+
+  <section class="hero"><div class="wrap hero-inner"><div><div class="eyebrow"><span class="tiny-line"></span> INVESTIGACIÓN CON EVIDENCIA</div><h1>Menos ruido.<br>Más <span>fundamento.</span></h1><p>Consulta fuentes. Reconoce los ecos.<br>Construye una respuesta que puedas rastrear.</p></div><div class="hero-note"><div class="orb"><svg class="icon"><use href="#i-branch"/></svg><i></i><i></i><i></i></div><div><b>Fuentes ≠ evidencia independiente</b><p>Cinco páginas que se copian<br>siguen siendo una sola fuente.</p><span class="mono">BUSCAR → CONTRASTAR → DECIDIR</span></div></div></div></section>
+
+  <div class="wrap app-layout">
+    <aside class="sidebar">
+      <button class="btn primary full" id="new-research"><svg class="icon"><use href="#i-plus"/></svg>Nueva investigación</button>
+      <div class="side-label">EXPEDIENTES <span id="dossier-count" class="mono">01</span></div>
+      <div id="history-list" class="history-list"></div>
+      <div class="side-divider"></div>
+      <div class="side-label">TUS FUENTES</div>
+      <div class="connection"><span class="connection-icon blue"><svg class="icon"><use href="#i-globe"/></svg></span><div><b>Web</b><small>SearXNG autoalojado</small></div><i class="dot" id="searx-status" title="Comprobando conexión"></i></div>
+      <div class="connection"><span class="connection-icon violet"><svg class="icon"><use href="#i-book"/></svg></span><div><b>Vault</b><small>Fragmentos manuales</small></div><span class="mono connection-tag">LOCAL</span></div>
+      <div class="connection"><span class="connection-icon green"><svg class="icon"><use href="#i-code"/></svg></span><div><b>Repositorios</b><small>Fragmentos manuales</small></div><span class="mono connection-tag">LOCAL</span></div>
+      <button class="text-btn connection-settings" id="connections-open">Ver estado de conexiones <span>↗</span></button>
+      <div class="side-tip"><svg class="icon"><use href="#i-shield"/></svg><b>El criterio sigue siendo tuyo.</b><p>El sistema organiza la evidencia. Tú revisas y decides el veredicto.</p></div>
+      <div class="side-bottom mono"><span class="dot green"></span> GUARDADO EN ESTE NAVEGADOR</div>
+    </aside>
+
+    <main id="workspace" class="workspace">
+      <div class="workspace-heading"><div class="breadcrumb">ESPACIO DE TRABAJO <span>/</span> <span class="mono" id="dossier-id"></span></div><button class="text-btn" id="export-top"><svg class="icon"><use href="#i-down"/></svg> Exportar expediente</button></div>
+      <div class="demo-banner" id="demo-banner"><span><b>Expediente de demostración</b> · Fragmentos de ejemplo para explorar la interfaz.</span><span class="mono">DEMO</span></div>
+      <form id="query-form" class="query-panel panel">
+        <label for="query">¿Qué quieres investigar?</label>
+        <textarea id="query" rows="2" maxlength="2000" placeholder="Escribe una pregunta o una afirmación que quieras contrastar…" required></textarea>
+        <div class="query-footer"><fieldset class="scopes"><legend class="sr-only">Tipos de fuentes a incluir</legend><label><input type="checkbox" value="web" checked><svg class="icon"><use href="#i-globe"/></svg>Web</label><label><input type="checkbox" value="vault" checked><svg class="icon"><use href="#i-book"/></svg>Vault</label><label><input type="checkbox" value="repo" checked><svg class="icon"><use href="#i-code"/></svg>Repos</label></fieldset><div class="top-actions"><button class="btn" id="search-btn" type="button"><svg class="icon"><use href="#i-search"/></svg>Buscar en la web</button><button class="btn" id="rank-btn" type="button"><svg class="icon"><use href="#i-branch"/></svg>Ordenar por relevancia</button><button class="btn primary" id="organize-btn" type="submit">Organizar fuentes <svg class="icon"><use href="#i-arrow"/></svg></button></div></div>
+        <div class="query-hint"><span class="dot green"></span> Busca en la web, pega URLs o añade fragmentos a mano. Tú eliges qué entra al expediente.</div>
+      </form>
+
+      <section class="metrics" aria-label="Resumen del expediente">
+        <div class="metric blue"><div class="metric-label">DOCUMENTOS <svg class="icon"><use href="#i-file"/></svg></div><div class="metric-value" id="metric-docs">—</div><div class="metric-foot" id="metric-docs-foot">Fuentes recopiladas</div></div>
+        <div class="metric green"><div class="metric-label">GRUPOS DE FUENTES <svg class="icon"><use href="#i-branch"/></svg></div><div class="metric-value" id="metric-groups">—</div><div class="metric-foot">Independencia por revisar</div></div>
+        <div class="metric amber"><div class="metric-label">COPIAS Y ECOS <svg class="icon"><use href="#i-link"/></svg></div><div class="metric-value" id="metric-echoes">—</div><div class="metric-foot">Agrupados, nunca ocultos</div></div>
+        <div class="metric violet"><div class="metric-label">REVISIÓN HUMANA <svg class="icon"><use href="#i-shield"/></svg></div><div class="metric-value review-value" id="metric-review">Pendiente</div><div class="metric-foot" id="metric-review-foot">Tu decisión cierra el expediente</div></div>
+      </section>
+
+      <div class="content-tabs" role="tablist" aria-label="Contenido del expediente"><button role="tab" id="tab-evidence" aria-controls="view-evidence" aria-selected="true" class="on" data-tab="evidence"><svg class="icon"><use href="#i-file"/></svg>Expediente <span id="evidence-count" class="count">0</span></button><button role="tab" id="tab-independence" aria-controls="view-independence" aria-selected="false" data-tab="independence"><svg class="icon"><use href="#i-branch"/></svg>Independencia</button><button role="tab" id="tab-pipeline" aria-controls="view-pipeline" aria-selected="false" data-tab="pipeline"><svg class="icon"><use href="#i-code"/></svg>Pipeline</button><span class="cutoff mono" id="cutoff"></span></div>
+      <section id="view-evidence" role="tabpanel" aria-labelledby="tab-evidence">
+        <div class="evidence-layout"><div class="evidence-column"><div class="section-head"><div><div class="eyebrow small">LA EVIDENCIA PRIMERO</div><h2>Fragmentos y fuentes</h2></div><div class="top-actions"><button class="btn small" id="fetch-urls"><svg class="icon"><use href="#i-link"/></svg>Leer URLs</button><button class="btn small" id="add-source"><svg class="icon"><use href="#i-plus"/></svg>Añadir fuente</button></div></div><div class="filter-row"><div class="segments" aria-label="Filtrar fuentes"><button class="on" data-filter="all" aria-pressed="true">Todas</button><button data-filter="web" aria-pressed="false">Web</button><button data-filter="vault" aria-pressed="false">Vault</button><button data-filter="repo" aria-pressed="false">Repos</button></div><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="source-search" type="search" aria-label="Buscar dentro de las fuentes" placeholder="Buscar fuente…"></label></div><div id="source-list" aria-live="polite"></div></div>
+        <aside class="review-column"><section class="review-panel panel"><div class="panel-kicker"><svg class="icon"><use href="#i-shield"/></svg>REVISIÓN HUMANA <span class="dot amber"></span></div><h2>La última palabra<br>la tienes tú.</h2><p class="muted">Un buen veredicto considera la cifra, su atribución y el contexto.</p><label class="field-label" for="verdict">VEREDICTO</label><select id="verdict"><option value="pending">Pendiente de revisión</option><option value="discard">Descartar</option><option value="mixed">Descartar cifra / conservar mecanismo</option><option value="correction">Válido con corrección</option><option value="nuance">Válido con matiz</option><option value="valid">Válido · control aceptado</option></select><label class="field-label" for="review-notes">RAZÓN Y EVIDENCIA</label><textarea id="review-notes" rows="4" placeholder="¿Qué sostiene o contradice la afirmación? Cita los IDs de las fuentes."></textarea><label class="field-label" for="replacement">REEMPLAZO O CORRECCIÓN</label><textarea id="replacement" rows="2" placeholder="Si descartas la cifra, ¿qué referencia la sustituye?"></textarea><button class="btn green-btn full" id="save-review">Guardar revisión <svg class="icon"><use href="#i-check"/></svg></button><p id="review-feedback" class="review-feedback" role="status"></p></section><section class="trace-panel panel"><div class="panel-kicker"><svg class="icon"><use href="#i-clock"/></svg>TRAZABILIDAD</div><dl><dt>Fecha de corte</dt><dd id="trace-date" class="mono"></dd><dt>Certeza</dt><dd id="trace-certainty">Pendiente de revisión</dd><dt>Salida</dt><dd>Extractiva · con referencia</dd></dl><button class="text-btn" id="download-md">Descargar Markdown <svg class="icon"><use href="#i-down"/></svg></button></section></aside></div>
+      </section>
+      <section id="view-independence" role="tabpanel" aria-labelledby="tab-independence" hidden><div class="section-head"><div><div class="eyebrow small">MÁS FUENTES, ¿MÁS EVIDENCIA?</div><h2>El origen detrás de las coincidencias</h2><p class="muted">Agrupación por dominio, similitud y menciones de otras fuentes. Es una señal para tu revisión.</p></div></div><div id="cluster-list"></div></section>
+      <section id="view-pipeline" role="tabpanel" aria-labelledby="tab-pipeline" hidden><div class="section-head"><div><div class="eyebrow small">DISEÑADO PARA CORRER EN LOCAL</div><h2>Cada etapa, a la vista</h2><p class="muted">Estado real de las piezas previstas en el plan.</p></div></div><div class="panel pipeline-list" id="pipeline-list"></div><div class="pipeline-note panel"><svg class="icon"><use href="#i-clock"/></svg><div><b>El rendimiento se mide, no se supone.</b><p>La meta de menos de 40 segundos pertenece al plan. Cada etapa reporta su tiempo real medido en tu equipo.</p><span class="mono" id="timing-label">Sin medición todavía</span></div></div></section>
+      <footer class="workspace-footer"><span>Hecho para investigar con criterio.</span><span class="mono">WEB + VAULT + REPOS</span></footer>
+    </main>
+
+    <main id="cases-view" class="workspace" hidden><div class="breadcrumb">VALIDACIÓN <span>/</span> SEMILLERO MÓVIL UX</div><div class="section-head cases-heading"><div><div class="eyebrow small">CINCO FORMAS DE EQUIVOCARSE</div><h2>El consenso también se contrasta.</h2><p class="muted">Casos descritos en el plan. Los resultados esperados son referencias de prueba, todavía sin ejecución automática.</p></div></div><div id="cases-list"></div><div class="panel case-note"><b>El caso D es el discriminante.</b><p>Una cifra puede ser correcta y estar atribuida al autor equivocado. Revisar solo el número o la reputación del paper deja ese error sin detectar.</p></div></main>
+  </div>
+
+  <dialog id="source-dialog"><form id="source-form"><div class="dialog-heading"><div><div class="eyebrow small">ALIMENTA EL EXPEDIENTE</div><h2>Añadir una fuente</h2></div><button class="icon-btn" type="button" data-close="source-dialog" aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button></div><label>Título<input name="title" required maxlength="240" placeholder="Nombre del artículo, nota o archivo"></label><div class="form-grid"><label>Tipo<select name="scope"><option value="web">Web</option><option value="vault">Vault</option><option value="repo">Repositorio</option></select></label><label>Fecha de la fuente (opcional)<input name="date" type="date"></label></div><label>URL o ruta local<input name="url" required maxlength="1500" placeholder="https://… o C:\mi-vault\nota.md"></label><label>Fragmento textual<textarea name="text" required rows="6" maxlength="20000" placeholder="Pega un fragmento exacto de la fuente. Conserva sus referencias."></textarea></label><p class="muted small-text">Se conserva el fragmento tal como lo ingresas. La lectura automática de URLs e índices locales aún está pendiente.</p><div class="dialog-actions"><button class="btn" type="button" data-close="source-dialog">Cancelar</button><button class="btn primary" type="submit">Añadir al expediente <svg class="icon"><use href="#i-plus"/></svg></button></div></form></dialog>
+  <dialog id="search-dialog"><div class="dialog-content"><div class="dialog-heading"><div><div class="eyebrow small">CANDIDATOS, TODAVÍA NO EVIDENCIA</div><h2>Resultados de la búsqueda</h2></div><button class="icon-btn" type="button" data-close="search-dialog" aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button></div><p class="muted small-text" id="search-summary"></p><div id="search-results"></div><div class="dialog-actions"><button class="btn" type="button" data-close="search-dialog">Cancelar</button><button class="btn primary" type="button" id="search-add">Leer seleccionadas <svg class="icon"><use href="#i-down"/></svg></button></div></div></dialog>
+  <dialog id="urls-dialog"><form id="urls-form"><div class="dialog-heading"><div><div class="eyebrow small">LECTURA AUTOMÁTICA</div><h2>Leer URLs</h2></div><button class="icon-btn" type="button" data-close="urls-dialog" aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button></div><label>URLs, una por línea<textarea name="urls" required rows="7" maxlength="4000" placeholder="https://ejemplo.com/articulo&#10;https://otro-sitio.org/estudio"></textarea></label><p class="muted small-text">Se descarga cada página y se le quita menú, anuncios y pie. Se conserva el texto del artículo, su título y la fecha que la propia página declara — esa fecha decide después cuál copia es el origen.</p><div class="dialog-actions"><button class="btn" type="button" data-close="urls-dialog">Cancelar</button><button class="btn primary" type="submit" id="fetch-submit">Descargar y limpiar <svg class="icon"><use href="#i-down"/></svg></button></div></form></dialog>
+  <dialog id="settings-dialog"><div class="dialog-content"><div class="dialog-heading"><div><div class="eyebrow small">INFRAESTRUCTURA LOCAL</div><h2>Conexiones</h2></div><button class="icon-btn" data-close="settings-dialog" aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="service-details" class="service-details"></div><div class="settings-note"><b>Qué está conectado hoy</b><p>La interfaz lee URLs con el extractor local y agrupa por independencia. Busca en SearXNG, con DuckDuckGo de respaldo, y ordena por relevancia con una cascada BM25 + embeddings. Si Ollama no responde, el orden sale solo léxico y la interfaz lo dice.</p></div><button class="btn full" id="refresh-services">Volver a comprobar</button></div></dialog>
+  <dialog id="detail-dialog"><div class="dialog-content" id="source-detail"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

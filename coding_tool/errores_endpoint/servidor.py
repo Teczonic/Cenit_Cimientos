@@ -142,6 +142,12 @@ class Manejador(BaseHTTPRequestHandler):
             return self._servir_pagina()
         if ruta == "/api/estado":
             return self._estado()
+        if ruta == "/favicon.ico":
+            # Sin icono, pero un 404 en el log confunde en una herramienta sobre errores HTTP.
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self._responder_json({"error": "Ruta no encontrada."}, 404)
 
     def do_POST(self) -> None:  # noqa: N802 - nombre exigido por la clase base
